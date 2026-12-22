@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "domain": "Python",
+        "difficulty": "beginner",
+        "question": "What is the difference between a list and a tuple?",
+        "ideal_answer": "Lists are mutable, tuples are immutable. Tuples are slightly faster and can be used as dictionary keys.",
+        "keywords": [
+            "mutable",
+            "immutable",
+            "dictionary key"
+        ]
+    },
+    {
+        "id": 2,
+        "domain": "DBMS",
+        "difficulty": "beginner",
+        "question": "What is a primary key?",
+        "ideal_answer": "A primary key uniquely identifies each row in a table and cannot be null.",
+        "keywords": [
+            "unique",
+            "row",
+            "null"
+        ]
+    }
+]
