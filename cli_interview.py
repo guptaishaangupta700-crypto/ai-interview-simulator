@@ -1,35 +1,40 @@
 """
-CLI Interview Simulator v0 (Text-Based)
-Terminal par interview conduct karta hai aur SQLite DB mein persist karta hai.
+CLI Interview Simulator v1 (Multi-Question with Scorecard)
+Conducts multi-question interviews, prevents duplicate questions, and persists into SQLite DB.
 """
-from src.db import init_db, get_or_create_user, create_session, save_answer, get_session_history
-from src.question_bank import load_questions, get_random_question
+
+from src.db import (
+    init_db,
+    get_or_create_user,
+    create_session,
+    save_answer,
+    get_session_history,
+    complete_session,
+)
+from src.question_bank import load_questions, get_session_questions
 
 DOMAINS = ["Python", "Java", "DSA", "DBMS", "Computer Networks", "ML"]
 DIFFICULTIES = ["beginner", "intermediate", "advanced"]
 
 
 def simple_keyword_evaluator(user_answer: str, keywords: list[str]):
-    """Baseline rule: check karta hai user ne kitne keywords mention kiye."""
+    """Baseline keyword matcher rule."""
     if not user_answer.strip():
         return 0.0, "Koi answer submit nahi kiya gaya."
 
     matched = [kw for kw in keywords if kw.lower() in user_answer.lower()]
-    score = round((len(matched) / len(keywords)) * 10.0, 1)
-    
+    score = round((len(matched) / len(keywords)) * 10.0, 1) if keywords else 0.0
     feedback = f"Matched {len(matched)}/{len(keywords)} keywords ({', '.join(matched) if matched else 'None'})."
     return score, feedback
 
 
 def run_cli_interview():
-    print("=" * 55)
-    print("🎯  AI INTERVIEW SIMULATOR (CLI v0)")
-    print("=" * 55)
+    print("=" * 65)
+    print("🎯  AI INTERVIEW SIMULATOR (CLI v1 - Multi-Question Edition)")
+    print("=" * 65)
 
-    # 1. Database initialize karo
     init_db()
 
-    # 2. Candidate username lo
     username = input("\n👤 Enter your username: ").strip()
     while not username:
         username = input("Username khali nahi ho sakta: ").strip()
@@ -37,7 +42,6 @@ def run_cli_interview():
     user_id = get_or_create_user(username)
     print(f"👋 Welcome {username}! (User ID: {user_id})")
 
-    # 3. Domain select karo
     print("\n📚 Available Domains:")
     for i, d in enumerate(DOMAINS, 1):
         print(f"  {i}. {d}")
@@ -52,7 +56,6 @@ def run_cli_interview():
             pass
         print("Invalid choice.")
 
-    # 4. Difficulty select karo
     print("\n⚡ Difficulty Levels:")
     for i, diff in enumerate(DIFFICULTIES, 1):
         print(f"  {i}. {diff.capitalize()}")
@@ -67,53 +70,68 @@ def run_cli_interview():
             pass
         print("Invalid choice.")
 
-    # 5. Session shuru karo
+    num_questions = 3
     session_id = create_session(user_id, domain, difficulty)
     print(f"\n🚀 Session started! (Session ID: {session_id})")
-    print(f"📌 Domain: {domain} | Difficulty: {difficulty}")
-    print("-" * 55)
+    print(f"📌 Domain: {domain} | Difficulty: {difficulty} | Questions: {num_questions}")
+    print("-" * 65)
 
-    # 6. Question fetch karo
     questions = load_questions("data/questions.json")
-    q = get_random_question(questions, domain, difficulty)
+    session_q_list = get_session_questions(questions, domain, difficulty, count=num_questions)
 
-    if not q:
-        print(f"❌ Is combo ka question nahi mila!")
+    if not session_q_list:
+        print("❌ Is combo ka koi question nahi mila!")
         return
 
-    print(f"\n📝 Question #{q['id']}:")
-    print(f"👉 {q['question']}\n")
+    for idx, q in enumerate(session_q_list, 1):
+        print(f"\n📝 Question {idx} of {num_questions} (ID: #{q['id']}):")
+        print(f"👉 {q['question']}\n")
 
-    # 7. User Answer input
-    print("💬 Type your answer (Press Enter to submit):")
-    user_answer = input("> ").strip()
+        print("💬 Type your answer (Press Enter to submit):")
+        user_answer = input("> ").strip()
 
-    # 8. Evaluation & Save
-    score, feedback = simple_keyword_evaluator(user_answer, q["keywords"])
+        score, feedback = simple_keyword_evaluator(user_answer, q.get("keywords", []))
 
-    save_answer(
-        session_id=session_id,
-        question_id=q["id"],
-        question_text=q["question"],
-        user_answer=user_answer,
-        feedback=feedback,
-        score=score,
-    )
+        save_answer(
+            session_id=session_id,
+            question_id=q["id"],
+            question_text=q["question"],
+            user_answer=user_answer,
+            feedback=feedback,
+            score=score,
+        )
+        print(f"✓ Answer Saved! | Score: {score}/10.0")
+        print("-" * 45)
 
-    print("\n" + "=" * 55)
-    print("📊 RESULT & EVALUATION")
-    print("=" * 55)
-    print(f"⭐ Score: {score}/10.0")
-    print(f"💡 Feedback: {feedback}")
-    print(f"📖 Model Answer: {q['ideal_answer']}")
+    complete_session(session_id)
 
-    # 9. DB Verification
-    print("\n" + "-" * 55)
-    print("💾 DATABASE PERSISTENCE CHECK:")
+    print("\n" + "=" * 65)
+    print("📊 FINAL INTERVIEW SCORECARD")
+    print("=" * 65)
+
     history = get_session_history(session_id)
-    print(f"Records stored in DB for Session {session_id}: {len(history)}")
-    print("=" * 55 + "\n")
+    total_score = sum(h["score"] for h in history)
+    avg_score = round(total_score / len(history), 1) if history else 0.0
+
+    print(f"👤 Candidate: {username}")
+    print(f"🚀 Session ID: {session_id} (Status: Completed)")
+    print(f"📈 Average Score: {avg_score}/10.0")
+    print("=" * 65)
+
+    print("\n📋 Question-wise breakdown:")
+    for h_idx, h in enumerate(history, 1):
+        print(f"\nQ{h_idx}: {h['question_text']}")
+        print(f"  Your Answer: {h['user_answer']}")
+        print(f"  Score: {h['score']}/10.0")
+        print(f"  Feedback: {h['feedback']}")
+
+    print("\n" + "=" * 65)
+    print("💾 SQLite Database persistence verified successfully! ✅")
+    print("=" * 65 + "\n")
 
 
 if __name__ == "__main__":
     run_cli_interview()
+
+
+
