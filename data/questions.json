@@ -3,24 +3,264 @@
         "id": 1,
         "domain": "Python",
         "difficulty": "beginner",
-        "question": "What is the difference between a list and a tuple?",
-        "ideal_answer": "Lists are mutable, tuples are immutable. Tuples are slightly faster and can be used as dictionary keys.",
+        "question": "What is the difference between a list and a tuple in Python?",
+        "ideal_answer": "Lists are mutable, meaning their elements can be modified after creation, while tuples are immutable. Tuples use parentheses and are generally faster and memory-efficient, whereas lists use square brackets.",
         "keywords": [
             "mutable",
             "immutable",
-            "dictionary key"
+            "performance",
+            "memory"
         ]
     },
     {
         "id": 2,
+        "domain": "Python",
+        "difficulty": "beginner",
+        "question": "What are Python decorators and how do they work?",
+        "ideal_answer": "A decorator is a function that takes another function as an argument, extends its behavior without modifying it, and returns a new function. They are commonly used for logging, authentication, and caching.",
+        "keywords": [
+            "wrapper",
+            "function",
+            "higher-order",
+            "extend"
+        ]
+    },
+    {
+        "id": 3,
+        "domain": "Python",
+        "difficulty": "intermediate",
+        "question": "How do generators work in Python and what is the yield keyword?",
+        "ideal_answer": "Generators are functions that return an iterator using the yield keyword instead of return. They generate values lazily on the fly, saving memory when processing large data streams.",
+        "keywords": [
+            "yield",
+            "iterator",
+            "lazy evaluation",
+            "memory efficient"
+        ]
+    },
+    {
+        "id": 4,
+        "domain": "Python",
+        "difficulty": "advanced",
+        "question": "What is the Global Interpreter Lock (GIL) in CPython and how does it affect multithreading?",
+        "ideal_answer": "The GIL is a mutex that allows only one thread to execute Python bytecode at a time. It prevents CPU-bound multithreading from running in true parallel, though I/O-bound threads can still achieve concurrency.",
+        "keywords": [
+            "GIL",
+            "mutex",
+            "CPU-bound",
+            "concurrency",
+            "thread safety"
+        ]
+    },
+    {
+        "id": 5,
+        "domain": "Java",
+        "difficulty": "beginner",
+        "question": "What is the difference between JVM, JRE, and JDK?",
+        "ideal_answer": "JDK is the complete development kit containing tools and the JRE. JRE is the runtime environment that contains libraries and the JVM. JVM is the virtual machine that actually executes the Java bytecode.",
+        "keywords": [
+            "bytecode",
+            "runtime",
+            "development kit",
+            "virtual machine"
+        ]
+    },
+    {
+        "id": 6,
+        "domain": "Java",
+        "difficulty": "intermediate",
+        "question": "What is the difference between abstract classes and interfaces in Java?",
+        "ideal_answer": "An abstract class can have both abstract and concrete methods with state/instance variables, while interfaces traditionally only had abstract methods and constants. A class can extend only one abstract class but implement multiple interfaces.",
+        "keywords": [
+            "multiple inheritance",
+            "implementation",
+            "concrete methods",
+            "abstraction"
+        ]
+    },
+    {
+        "id": 7,
+        "domain": "Java",
+        "difficulty": "advanced",
+        "question": "How does Java's Garbage Collector work and what are the generations in memory?",
+        "ideal_answer": "Java's GC automatically reclaims heap memory by tracking unreachable objects. The heap is divided into Young Generation, Old Generation, and Metaspace, where short-lived objects are cleared quickly in Young Gen.",
+        "keywords": [
+            "heap",
+            "young generation",
+            "old generation",
+            "unreachable objects"
+        ]
+    },
+    {
+        "id": 8,
+        "domain": "DSA",
+        "difficulty": "beginner",
+        "question": "What is the difference between an Array and a Linked List?",
+        "ideal_answer": "Arrays store elements in contiguous memory locations with O(1) random access, but have fixed size. Linked Lists store nodes with data and pointers, allowing O(1) insertions/deletions at ends but O(n) traversal access.",
+        "keywords": [
+            "contiguous memory",
+            "pointers",
+            "random access",
+            "dynamic size"
+        ]
+    },
+    {
+        "id": 9,
+        "domain": "DSA",
+        "difficulty": "beginner",
+        "question": "Explain the time complexity of Binary Search and when it can be applied.",
+        "ideal_answer": "Binary Search has O(log n) time complexity because it halves the search space at every step. It can only be applied on sorted collections or arrays.",
+        "keywords": [
+            "O(log n)",
+            "sorted",
+            "divide and conquer",
+            "half"
+        ]
+    },
+    {
+        "id": 10,
+        "domain": "DSA",
+        "difficulty": "intermediate",
+        "question": "How does a Hash Table handle collisions?",
+        "ideal_answer": "Hash tables handle collisions using techniques like Chaining (linked lists at each bucket) or Open Addressing (probing techniques like Linear, Quadratic, or Double Hashing).",
+        "keywords": [
+            "chaining",
+            "open addressing",
+            "probing",
+            "bucket"
+        ]
+    },
+    {
+        "id": 11,
+        "domain": "DSA",
+        "difficulty": "advanced",
+        "question": "What is Dynamic Programming and what are its two main approaches?",
+        "ideal_answer": "Dynamic Programming solves complex problems by breaking them into overlapping subproblems with optimal substructure. Its two approaches are Top-Down with Memoization and Bottom-Up with Tabulation.",
+        "keywords": [
+            "memoization",
+            "tabulation",
+            "overlapping subproblems",
+            "optimal substructure"
+        ]
+    },
+    {
+        "id": 12,
         "domain": "DBMS",
         "difficulty": "beginner",
-        "question": "What is a primary key?",
-        "ideal_answer": "A primary key uniquely identifies each row in a table and cannot be null.",
+        "question": "What are ACID properties in a Database Management System?",
+        "ideal_answer": "ACID stands for Atomicity (all or nothing), Consistency (preserves rules), Isolation (independent transactions), and Durability (committed changes are permanent even across failures).",
         "keywords": [
-            "unique",
-            "row",
-            "null"
+            "atomicity",
+            "consistency",
+            "isolation",
+            "durability",
+            "transactions"
+        ]
+    },
+    {
+        "id": 13,
+        "domain": "DBMS",
+        "difficulty": "intermediate",
+        "question": "What is database normalization and why is it important?",
+        "ideal_answer": "Normalization is the process of organizing database tables to reduce data redundancy and eliminate anomalies such as insertion, update, and deletion anomalies. Common forms are 1NF, 2NF, 3NF, and BCNF.",
+        "keywords": [
+            "redundancy",
+            "anomalies",
+            "normal forms",
+            "integrity"
+        ]
+    },
+    {
+        "id": 14,
+        "domain": "DBMS",
+        "difficulty": "advanced",
+        "question": "How do database indexes work and what data structure is most commonly used?",
+        "ideal_answer": "Indexes speed up data retrieval queries by creating auxiliary search trees, most commonly using B-Trees or B+ Trees, at the cost of slower write operations and extra disk space.",
+        "keywords": [
+            "B+ Tree",
+            "lookup",
+            "binary search",
+            "write overhead"
+        ]
+    },
+    {
+        "id": 15,
+        "domain": "Computer Networks",
+        "difficulty": "beginner",
+        "question": "What is the difference between TCP and UDP?",
+        "ideal_answer": "TCP is a connection-oriented, reliable protocol that uses a three-way handshake and guarantees packet delivery. UDP is connectionless, faster, but does not guarantee delivery or packet ordering.",
+        "keywords": [
+            "connection-oriented",
+            "connectionless",
+            "reliable",
+            "handshake"
+        ]
+    },
+    {
+        "id": 16,
+        "domain": "Computer Networks",
+        "difficulty": "intermediate",
+        "question": "What happens behind the scenes when you enter a URL in your browser?",
+        "ideal_answer": "The browser resolves the domain name to an IP address using DNS, initiates a TCP three-way handshake with TLS encryption, sends an HTTP GET request to the server, and renders the received HTML/CSS response.",
+        "keywords": [
+            "DNS lookup",
+            "IP address",
+            "TCP handshake",
+            "HTTP request",
+            "TLS"
+        ]
+    },
+    {
+        "id": 17,
+        "domain": "Computer Networks",
+        "difficulty": "advanced",
+        "question": "What is the difference between symmetric and asymmetric encryption in HTTPS/SSL?",
+        "ideal_answer": "Asymmetric encryption uses a public and private key pair during the initial SSL handshake to securely exchange a secret key. Symmetric encryption then uses that single shared secret key for fast data transfer.",
+        "keywords": [
+            "public key",
+            "private key",
+            "shared secret",
+            "SSL handshake"
+        ]
+    },
+    {
+        "id": 18,
+        "domain": "ML",
+        "difficulty": "beginner",
+        "question": "What is the difference between Supervised and Unsupervised Learning?",
+        "ideal_answer": "Supervised learning trains on labeled data where inputs have known target outputs (e.g., classification, regression). Unsupervised learning discovers hidden patterns in unlabeled data (e.g., clustering, PCA).",
+        "keywords": [
+            "labeled data",
+            "unlabeled data",
+            "classification",
+            "clustering"
+        ]
+    },
+    {
+        "id": 19,
+        "domain": "ML",
+        "difficulty": "intermediate",
+        "question": "What is the bias-variance tradeoff in Machine Learning?",
+        "ideal_answer": "Bias is error from overly simplistic assumptions causing underfitting. Variance is error from high sensitivity to training noise causing overfitting. The tradeoff involves finding a model complexity that minimizes total error.",
+        "keywords": [
+            "underfitting",
+            "overfitting",
+            "model complexity",
+            "generalization"
+        ]
+    },
+    {
+        "id": 20,
+        "domain": "ML",
+        "difficulty": "advanced",
+        "question": "How does Gradient Descent work and what is the role of the learning rate?",
+        "ideal_answer": "Gradient Descent is an optimization algorithm that iteratively updates model weights in the opposite direction of the loss function gradient. The learning rate controls the step size taken towards the minimum.",
+        "keywords": [
+            "optimization",
+            "loss function",
+            "gradient",
+            "step size",
+            "convergence"
         ]
     }
 ]
