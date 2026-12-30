@@ -1,15 +1,15 @@
 """
-AI Technical Interview Simulator - Web Application (Day 8 Streamlit UI)
-- Streamlit UI with Dark & Light Mode High-Contrast Cards
-- Sentence Transformers (all-MiniLM-L6-v2) for Local Hybrid Semantic Scoring
-- Gemini 3.5 Flash Lite for Adaptive Probing & Lightweight Scolding
-- Relational SQLite Persistence
+AI Technical Interview Simulator - Real-Time ConversConversational Voice Edition
+- Real-time Browser-Native Speech Synthesis (AI Speaks Out Loud)
+- Hands-free Real-time Speech-to-Text with Robust Auto-Submit Sync
+- Local Hybrid Semantic Evaluation (Sentence Transformers all-MiniLM-L6-v2)
+- Adaptive Cross-Questioning & Scolding via Gemini 3.5 Flash Lite
+- SQLite DB Persistence
 """
 import streamlit as st
 import sys
 import os
 
-# Ensure src path is accessible
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from src.db import (
@@ -26,16 +26,15 @@ from src.evaluator import evaluate_answer
 
 # Page Configuration
 st.set_page_config(
-    page_title="AI Technical Interview Simulator",
+    page_title="AI Technical Interview Simulator (Voice Edition)",
     page_icon="🎙️",
     layout="centered",
     initial_sidebar_state="expanded"
 )
 
-# Initialize Database
 init_db()
 
-# High-Contrast Custom CSS (Optimized for Dark & Light Themes)
+# High-Contrast Custom CSS
 st.markdown("""
 <style>
     .main-header { 
@@ -47,7 +46,7 @@ st.markdown("""
     .sub-header { 
         font-size: 1.05rem; 
         color: #94A3B8 !important; 
-        margin-bottom: 1.8rem; 
+        margin-bottom: 1.5rem; 
     }
     .stButton>button { 
         width: 100%; 
@@ -56,13 +55,12 @@ st.markdown("""
         padding: 0.5rem 1rem;
     }
     
-    /* High-Contrast Question Card */
     .question-card { 
         background-color: #1E293B !important; 
         color: #F8FAFC !important; 
         padding: 1.4rem; 
         border-radius: 10px; 
-        margin-bottom: 1.2rem; 
+        margin-bottom: 1rem; 
         border-left: 6px solid #38BDF8; 
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     }
@@ -79,13 +77,12 @@ st.markdown("""
         margin: 0;
     }
 
-    /* High-Contrast Follow-up Probing Card */
     .probing-card { 
         background-color: #312E81 !important; 
         color: #EEF2FF !important; 
         padding: 1.4rem; 
         border-radius: 10px; 
-        margin-bottom: 1.2rem; 
+        margin-bottom: 1rem; 
         border-left: 6px solid #A855F7; 
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     }
@@ -102,8 +99,7 @@ st.markdown("""
         font-style: italic;
         margin: 0;
     }
-
-    /* Score Details Badge */
+    
     .score-badge {
         background-color: #064E3B;
         color: #6EE7B7 !important;
@@ -114,6 +110,207 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+def render_realtime_voice_agent(text_to_speak: str, target_textarea_key: str, target_button_label: str):
+    """
+    1. AI speaks the text out loud automatically using Web Speech Synthesis.
+    2. Real-time microphone listening with robust React state sync.
+    3. Auto-submits after a 1.2s delay to ensure Python server state updates.
+    """
+    sanitized_text = text_to_speak.replace('"', '\\"').replace("'", "\\'").replace("\n", " ")
+    
+    html_code = f"""
+    <div style="background-color: #0F172A; border: 1px solid #334155; padding: 15px; border-radius: 10px; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <button id="tts_btn" style="background-color: #3B82F6; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                🔊 Replay AI Voice
+            </button>
+            <button id="mic_btn" style="background-color: #EF4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                🎙️ Mic Active (Listening...)
+            </button>
+            <span id="voice_status" style="color: #22C55E; font-size: 0.95rem; font-weight: 600;">
+                AI is speaking...
+            </span>
+        </div>
+        <div id="live_transcript" style="margin-top: 10px; color: #38BDF8; font-size: 0.95rem; font-style: italic;">
+            Speak your answer naturally. Say "Submit" at the end to auto-submit!
+        </div>
+    </div>
+
+    <script>
+    (function() {{
+        const ttsBtn = document.getElementById('tts_btn');
+        const micBtn = document.getElementById('mic_btn');
+        const statusSpan = document.getElementById('voice_status');
+        const liveDiv = document.getElementById('live_transcript');
+        const textToRead = "{sanitized_text}";
+
+        let recognition = null;
+        let isListening = false;
+        let fullTranscript = "";
+
+        // 1. AI Text-To-Speech
+        function speakText(text, callback) {{
+            if (!('speechSynthesis' in window)) {{
+                if (callback) callback();
+                return;
+            }}
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.05;
+            utterance.pitch = 1.0;
+            utterance.lang = 'en-US';
+
+            utterance.onstart = () => {{
+                statusSpan.innerText = "🔊 AI is speaking...";
+                statusSpan.style.color = "#38BDF8";
+            }};
+
+            utterance.onend = () => {{
+                statusSpan.innerText = "🎙️ Listening... (Say 'Submit' when done)";
+                statusSpan.style.color = "#22C55E";
+                if (callback) callback();
+            }};
+
+            utterance.onerror = () => {{
+                if (callback) callback();
+            }};
+
+            window.speechSynthesis.speak(utterance);
+        }}
+
+        ttsBtn.addEventListener('click', () => {{
+            speakText(textToRead, () => startListening());
+        }});
+
+        // 2. Robust DOM Sync
+        function injectIntoStreamlit(text) {{
+            try {{
+                const parentDoc = window.parent.document;
+                const textareas = parentDoc.querySelectorAll('textarea');
+                if (textareas.length > 0) {{
+                    const targetArea = textareas[textareas.length - 1];
+                    targetArea.focus(); // Force focus to initialize events
+                    
+                    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+                    nativeSetter.call(targetArea, text);
+                    
+                    targetArea.dispatchEvent(new Event('input', {{ bubbles: true }}));
+                    targetArea.dispatchEvent(new Event('change', {{ bubbles: true }}));
+                    targetArea.blur(); // Trigger sync blur event
+                }}
+            }} catch (e) {{
+                console.error("DOM Sync Error:", e);
+            }}
+        }}
+
+        function triggerStreamlitSubmit() {{
+            try {{
+                const parentDoc = window.parent.document;
+                const buttons = Array.from(parentDoc.querySelectorAll('button'));
+                const submitBtn = buttons.find(b => b.innerText.includes('Submit Answer') || b.innerText.includes('Submit Follow-up'));
+                if (submitBtn) {{
+                    statusSpan.innerText = "🚀 Submitting response...";
+                    statusSpan.style.color = "#F59E0B";
+                    // 1.2s delay to ensure websocket states are robustly updated
+                    setTimeout(() => {{
+                        submitBtn.click();
+                    }}, 1200);
+                }}
+            }} catch (e) {{
+                console.error("Submit Trigger Error:", e);
+            }}
+        }}
+
+        // 3. Web Speech API Recognition
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {{
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = (event) => {{
+                let interim = "";
+                for (let i = event.resultIndex; i < event.results.length; ++i) {{
+                    if (event.results[i].isFinal) {{
+                        fullTranscript += event.results[i][0].transcript + " ";
+                    }} else {{
+                        interim += event.results[i][0].transcript;
+                    }}
+                }}
+
+                let currentText = (fullTranscript + interim).trim();
+                
+                // Voice Command Auto-Submit Check
+                const lowerText = currentText.toLowerCase();
+                if (lowerText.endsWith("submit") || lowerText.endsWith("submit answer") || lowerText.endsWith("done")) {{
+                    recognition.stop();
+                    isListening = false;
+                    
+                    // Clean command words
+                    let cleaned = currentText.replace(/(submit answer|submit|done)$/i, '').trim();
+                    liveDiv.innerText = "Submitting: " + cleaned;
+                    injectIntoStreamlit(cleaned);
+                    triggerStreamlitSubmit();
+                }} else {{
+                    liveDiv.innerText = "Recognized: " + currentText;
+                    injectIntoStreamlit(currentText);
+                }}
+            }};
+
+            recognition.onerror = (e) => {{
+                if (e.error !== 'no-speech') {{
+                    statusSpan.innerText = "⚠️ Mic status: " + e.error;
+                    statusSpan.style.color = "#EF4444";
+                }}
+            }};
+
+            function startListening() {{
+                try {{
+                    if (!isListening) {{
+                        recognition.start();
+                        isListening = true;
+                        micBtn.innerText = "⏹️ Stop Mic";
+                        micBtn.style.backgroundColor = "#F59E0B";
+                    }}
+                }} catch (e) {{}}
+            }}
+
+            function stopListening() {{
+                try {{
+                    if (isListening) {{
+                        recognition.stop();
+                        isListening = false;
+                        micBtn.innerText = "🎙️ Start Mic";
+                        micBtn.style.backgroundColor = "#EF4444";
+                    }}
+                }} catch (e) {{}}
+            }}
+
+            micBtn.addEventListener('click', () => {{
+                if (isListening) {{
+                    stopListening();
+                }} else {{
+                    startListening();
+                }}
+            }});
+
+            // Trigger AI Voice on Load
+            setTimeout(() => {{
+                speakText(textToRead, () => {{
+                    startListening();
+                }});
+            }}, 600);
+
+        }} else {{
+            statusSpan.innerText = "❌ Web Speech API not supported (Use Chrome or Edge)";
+            micBtn.disabled = true;
+        }}
+    }})();
+    </script>
+    """
+    st.components.v1.html(html_code, height=130)
 
 # Session State Initialization
 if "session_active" not in st.session_state:
@@ -153,14 +350,13 @@ with st.sidebar:
         
         num_q = 3
         
-        if st.button("🚀 Start Interview Round", type="primary"):
+        if st.button("🚀 Start Voice Interview Round", type="primary"):
             if not username_input:
                 st.error("Username cannot be empty!")
             else:
                 st.session_state.username = username_input
                 st.session_state.user_id = get_or_create_user(username_input)
                 
-                # Fetch questions
                 all_q = load_questions("data/questions.json")
                 selected_q = get_session_questions(all_q, domain, difficulty, count=num_q)
                 
@@ -187,7 +383,7 @@ with st.sidebar:
 
 # Main Header
 st.markdown('<div class="main-header">🎙️ AI Technical Interview Simulator</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Real-time Hybrid Semantic Scoring + Senior Adaptive Probing Engine</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-header">Hands-Free Real-Time Voice Interaction + Local Semantic Evaluation</div>', unsafe_allow_html=True)
 
 # Active Interview Flow
 if st.session_state.session_active:
@@ -209,11 +405,19 @@ if st.session_state.session_active:
         
         # Step 1: Capture Main Answer
         if not st.session_state.main_answer_submitted:
-            user_ans = st.text_area("Your Explanation / Answer:", key=f"ans_input_{idx}", height=130, placeholder="Explain core mechanisms, time/space complexity, or definitions...")
+            
+            # Voice Agent Hook: Speaks question out loud & auto-submits on "submit"
+            render_realtime_voice_agent(
+                text_to_speak=q['question'],
+                target_textarea_key=f"ans_input_{idx}",
+                target_button_label="Submit Answer"
+            )
+            
+            user_ans = st.text_area("Your Live Answer (Auto-filled by voice or typed):", key=f"ans_input_{idx}", height=120, placeholder="Your spoken words will appear here automatically...")
             
             if st.button("Submit Answer ➔", type="primary", key=f"sub_btn_{idx}"):
                 if not user_ans.strip():
-                    st.warning("Please enter your answer before submitting!")
+                    st.warning("Please speak or type your answer first!")
                 else:
                     with st.spinner("⏳ Running Local Dense Semantic Evaluation..."):
                         score, feedback, _ = evaluate_answer(
@@ -231,7 +435,7 @@ if st.session_state.session_active:
                         score=score
                     )
                     
-                    with st.spinner("⏳ AI Senior Interviewer is reviewing and preparing cross-examination..."):
+                    with st.spinner("⏳ AI Senior Interviewer is reviewing and preparing critique..."):
                         follow_up = generate_adaptive_follow_up(
                             question=q["question"],
                             model_answer=q["ideal_answer"],
@@ -243,7 +447,7 @@ if st.session_state.session_active:
                     st.session_state.main_answer_submitted = True
                     st.rerun()
                     
-        # Step 2: Show Score Details & Adaptive Follow-up Probing
+        # Step 2: Show Score & Adaptive Follow-up
         else:
             history = get_session_history(st.session_state.session_id)
             current_q_data = [h for h in history if h["question_id"] == q["id"] and "FOLLOW-UP:" not in h["question_text"]]
@@ -258,7 +462,6 @@ if st.session_state.session_active:
                 </div>
                 """, unsafe_allow_html=True)
             
-            # High-contrast Probing Card
             st.markdown(f"""
             <div class="probing-card">
                 <strong>🎙️ SENIOR INTERVIEWER FOLLOW-UP:</strong>
@@ -266,11 +469,18 @@ if st.session_state.session_active:
             </div>
             """, unsafe_allow_html=True)
             
-            fu_ans = st.text_area("Your Response to Interviewer:", key=f"fu_input_{idx}", height=110, placeholder="Address the interviewer's critique or explain the probed edge case...")
+            # Voice Agent Hook for Follow-up: Speaks critique out loud & auto-submits on "submit"
+            render_realtime_voice_agent(
+                text_to_speak=st.session_state.follow_up_prompt,
+                target_textarea_key=f"fu_input_{idx}",
+                target_button_label="Submit Follow-up"
+            )
+            
+            fu_ans = st.text_area("Your Live Response (Auto-filled by voice or typed):", key=f"fu_input_{idx}", height=100, placeholder="Address the interviewer's question or edge case...")
             
             if st.button("Submit Follow-up Response ➔", type="primary", key=f"fu_btn_{idx}"):
                 if not fu_ans.strip():
-                    st.warning("Please type your response to the follow-up question!")
+                    st.warning("Please speak or type your follow-up response!")
                 else:
                     with st.spinner("Evaluating your response..."):
                         fu_score, fu_feedback, _ = evaluate_answer(
@@ -288,7 +498,6 @@ if st.session_state.session_active:
                         score=fu_score
                     )
                     
-                    # Next Question Transition
                     st.session_state.current_question_idx += 1
                     st.session_state.main_answer_submitted = False
                     st.session_state.awaiting_follow_up = False
@@ -296,7 +505,6 @@ if st.session_state.session_active:
                     st.rerun()
 
     else:
-        # Complete Session Screen
         complete_session(st.session_state.session_id)
         st.balloons()
         st.markdown("## 📊 Technical Interview Round Completed!")
@@ -339,7 +547,10 @@ if st.session_state.session_active:
             st.rerun()
 
 else:
-    st.info("👈 Please enter your **Username**, choose a **Domain** & **Difficulty** in the sidebar, and click **Start Interview Round**!")
+    st.info("👈 Please enter your **Username**, choose a **Domain** & **Difficulty** in the sidebar, and click **Start Voice Interview Round**!")
+
+
+
 
 
 
